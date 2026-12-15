@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "buildCommand": "npm run build --workspace=client",
-  "outputDirectory": "client/dist",
+  "buildCommand": "npm run build --workspace=client && rm -rf dist && cp -r client/dist dist",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/api/(.*)",
