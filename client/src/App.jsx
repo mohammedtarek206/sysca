@@ -20,6 +20,13 @@ import Expenses from './pages/Expenses';
 import Library from './pages/Library';
 import Certificates from './pages/Certificates';
 import Schedule from './pages/Schedule';
+import StudentHistory from './pages/StudentHistory';
+import VerifyId from './pages/VerifyId';
+import VerifyCertificate from './pages/VerifyCertificate';
+import Batches from './pages/Batches';
+import Assignments from './pages/Assignments';
+import Gamification from './pages/Gamification';
+import AuditLogs from './pages/AuditLogs';
 
 // Placeholder Pages for future implementation
 const Placeholder = ({ name }) => (
@@ -57,14 +64,22 @@ function App() {
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/verify-id/:token" element={<VerifyId />} />
+          <Route path="/verify-certificate/:certificateId" element={<VerifyCertificate />} />
           <Route path="/" element={
             <ProtectedRoute roles={['admin', 'instructor', 'student']}>
               <Dashboard />
             </ProtectedRoute>
           } />
           <Route path="/students" element={<ProtectedRoute roles={['admin']}><Students /></ProtectedRoute>} />
+          <Route path="/students/:id/history" element={<ProtectedRoute roles={['admin', 'instructor', 'student']}><StudentHistory /></ProtectedRoute>} />
+          <Route path="/my-journey" element={<ProtectedRoute roles={['student']}><StudentHistory /></ProtectedRoute>} />
           <Route path="/teachers" element={<ProtectedRoute roles={['admin']}><Teachers /></ProtectedRoute>} />
           <Route path="/courses" element={<ProtectedRoute roles={['admin', 'instructor']}><Courses /></ProtectedRoute>} />
+          <Route path="/batches" element={<ProtectedRoute roles={['admin', 'instructor', 'student']}><Batches /></ProtectedRoute>} />
+          <Route path="/assignments" element={<ProtectedRoute roles={['admin', 'instructor', 'student']}><Assignments /></ProtectedRoute>} />
+          <Route path="/gamification" element={<ProtectedRoute roles={['admin', 'instructor', 'student']}><Gamification /></ProtectedRoute>} />
+          <Route path="/audit-logs" element={<ProtectedRoute roles={['admin']}><AuditLogs /></ProtectedRoute>} />
           <Route path="/payments" element={<ProtectedRoute roles={['admin', 'student']}><Payments /></ProtectedRoute>} />
           <Route path="/attendance" element={<ProtectedRoute roles={['admin', 'instructor']}><Attendance /></ProtectedRoute>} />
           <Route path="/halls" element={<ProtectedRoute roles={['admin']}><Halls /></ProtectedRoute>} />

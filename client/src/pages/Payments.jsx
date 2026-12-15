@@ -21,6 +21,8 @@ const Payments = () => {
     course: '',
     amount: '',
     status: 'paid',
+    paymentMethod: 'cash',
+    transactionRef: '',
     note: ''
   });
 
@@ -64,7 +66,7 @@ const Payments = () => {
     try {
       await api.post('/payments', formData);
       setIsModalOpen(false);
-      setFormData({ student: '', course: '', amount: '', status: 'paid', note: '' });
+      setFormData({ student: '', course: '', amount: '', status: 'paid', paymentMethod: 'cash', transactionRef: '', note: '' });
       fetchPayments();
       fetchStudents(); 
     } catch (err) {
@@ -72,14 +74,14 @@ const Payments = () => {
     }
   };
 
-  const handleDeletePayment = async (id) => {
-    if (window.confirm(t('payments.alerts.confirmDelete'))) {
-      try {
-        await api.delete(`/payments/${id}`);
-        fetchPayments();
-      } catch (err) {
-        alert('Error deleting payment');
-      }
+  const handleReversePayment = async (id) => {
+    const reason = window.prompt(isRTL ? 'أدخل سبب عكس/استرداد العملية المالية (لا يتم حذف المعاملات المالية):' : 'Enter reason for reversing/refunding transaction:');
+    if (!reason) return;
+    try {
+      await api.post(`/payments/${id}/reverse`, { reason, type: 'reversal' });
+      fetchPayments();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error reversing payment');
     }
   };
 
@@ -244,9 +246,14 @@ const Payments = () => {
                     </div>
                   </td>
                   <td>
-                    <div style={{ display: 'flex', justifyContent: 'center' }}>
-                      {currentUser?.role === 'admin' && (
-                        <button onClick={() => handleDeletePayment(payment._id)} style={{ color: 'var(--error)', background: 'rgba(239, 68, 68, 0.1)', padding: '10px', borderRadius: '10px' }}><Trash2 size={18} /></button>
+                    <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
+                      {currentUser?.role === 'admin' && payment.type === 'payment' && payment.status !== 'reversed' && (
+                        <button title={isRTL ? 'عكس العملية' : 'Reverse Transaction'} onClick={() => handleReversePayment(payment._id)} style={{ color: 'var(--warning)', background: 'rgba(245, 158, 11, 0.12)', padding: '8px 12px', borderRadius: '10px', fontSize: '0.78rem', fontWeight: '700' }}>
+                          {isRTL ? 'عكس' : 'Reverse'}
+                        </button>
+                      )}
+                      {payment.receiptNumber && (
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', alignSelf: 'center' }}>{payment.receiptNumber}</span>
                       )}
                     </div>
                   </td>
@@ -316,12 +323,27 @@ const Payments = () => {
             <label style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>{t('payments.modal.labels.amount')}</label>
             <input type="number" required value={formData.amount} onChange={(e) => setFormData({...formData, amount: e.target.value})} placeholder={t('payments.modal.placeholders.amount')} />
           </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>{isRTL ? 'طريقة الدفع' : 'Payment Method'}</label>
+              <select value={formData.paymentMethod} onChange={(e) => setFormData({...formData, paymentMethod: e.target.value})}>
+                <option value="cash" style={{ background: 'var(--bg-dark)' }}>{isRTL ? 'نقدي (Cash)' : 'Cash'}</option>
+                <option value="instapay" style={{ background: 'var(--bg-dark)' }}>InstaPay</option>
+                <option value="bank_transfer" style={{ background: 'var(--bg-dark)' }}>{isRTL ? 'تحويل بنكي' : 'Bank Transfer'}</option>
+                <option value="card" style={{ background: 'var(--bg-dark)' }}>{isRTL ? 'بطاقة' : 'Card'}</option>
+              </select>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>{t('payments.modal.labels.status')}</label>
+              <select value={formData.status} onChange={(e) => setFormData({...formData, status: e.target.value})}>
+                <option value="paid" style={{ background: 'var(--bg-dark)' }}>{t('payments.modal.statusPaid')}</option>
+                <option value="pending" style={{ background: 'var(--bg-dark)' }}>{t('payments.modal.statusPending')}</option>
+              </select>
+            </div>
+          </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>{t('payments.modal.labels.status')}</label>
-            <select value={formData.status} onChange={(e) => setFormData({...formData, status: e.target.value})}>
-              <option value="paid" style={{ background: 'var(--bg-dark)' }}>{t('payments.modal.statusPaid')}</option>
-              <option value="pending" style={{ background: 'var(--bg-dark)' }}>{t('payments.modal.statusPending')}</option>
-            </select>
+            <label style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>{isRTL ? 'رقم المرجع (لمنع التكرار - اختياري)' : 'Transaction Ref (Optional)'}</label>
+            <input type="text" value={formData.transactionRef} onChange={(e) => setFormData({...formData, transactionRef: e.target.value})} placeholder="REF-12345" />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <label style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>{t('payments.modal.labels.note')}</label>

@@ -51,10 +51,17 @@ const connectDB = async (req, res, next) => {
 
 app.use(connectDB);
 
+// Rate limiting on auth endpoints
+const { createRateLimiter } = require('./middleware/rateLimiter');
+const authLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 60 });
+
 // Routes
-app.use('/api/auth', require('./routes/auth'));
+app.use('/api/auth', authLimiter, require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/courses', require('./routes/courses'));
+app.use('/api/batches', require('./routes/batches'));
+app.use('/api/sessions', require('./routes/sessions'));
+app.use('/api/portal', require('./routes/portal'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/attendance', require('./routes/attendance'));
 app.use('/api/stats', require('./routes/stats'));
@@ -62,10 +69,13 @@ app.use('/api/halls', require('./routes/halls'));
 app.use('/api/reports', require('./routes/reports'));
 app.use('/api/messages', require('./routes/messages'));
 app.use('/api/exams', require('./routes/exams'));
+app.use('/api/assignments', require('./routes/assignments'));
 app.use('/api/expenses', require('./routes/expenses'));
 app.use('/api/materials', require('./routes/materials'));
 app.use('/api/certificates', require('./routes/certificates'));
 app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/gamification', require('./routes/gamification'));
+app.use('/api/security', require('./routes/security'));
 
 // Root route for health check
 app.get('/api/health', (req, res) => {

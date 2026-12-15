@@ -71,11 +71,24 @@ const Certificates = () => {
     }
   };
 
+  const handleRevoke = async (certId) => {
+    const reason = window.prompt(isRTL ? 'سبب إلغاء الشهادة:' : 'Reason for revoking certificate:');
+    if (!reason) return;
+    try {
+      await api.put(`/certificates/${certId}/revoke`, { reason });
+      fetchCerts();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error revoking certificate');
+    }
+  };
+
   const handlePrint = () => {
     window.print();
   };
 
   if (selectedCert) {
+    const verifyUrl = `${window.location.origin}/verify-certificate/${selectedCert.certificateId}`;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(verifyUrl)}`;
     return (
       <div className="animate-fade-in no-print">
          <button 
@@ -127,6 +140,13 @@ const Certificates = () => {
                  <div style={{ textAlign: 'start' }}>
                     <p style={{fontSize: '0.9rem', color: '#777'}}>{t('certificates.template.id')} {selectedCert.certificateId}</p>
                     <p style={{fontSize: '1rem', fontWeight: '600'}}>{t('certificates.template.date')} {new Date(selectedCert.issueDate).toLocaleDateString(isRTL ? 'ar-EG' : 'en-US')}</p>
+                    {selectedCert.status === 'revoked' && (
+                      <p style={{ color: '#ef4444', fontWeight: '800', marginTop: '4px' }}>REVOKED</p>
+                    )}
+                 </div>
+                 <div style={{ textAlign: 'center' }}>
+                    <img src={qrUrl} alt="Verify QR" style={{ width: '80px', height: '80px', marginBottom: '4px' }} />
+                    <p style={{ fontSize: '0.68rem', color: '#666' }}>{isRTL ? 'امسح للتحقق' : 'Scan to verify'}</p>
                  </div>
                  <div style={{ textAlign: 'center' }}>
                     <div style={{ width: '150px', height: '2px', background: '#333', marginBottom: '10px' }}></div>
@@ -202,9 +222,19 @@ const Certificates = () => {
                  </div>
               </div>
 
-              <button className="secondary-btn" style={{ width: '100%' }} onClick={() => setSelectedCert(cert)}>
-                 {t('certificates.view')}
-              </button>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button className="secondary-btn" style={{ flex: 1 }} onClick={() => setSelectedCert(cert)}>
+                  {t('certificates.view')}
+                </button>
+                {user?.role === 'admin' && cert.status !== 'revoked' && (
+                  <button
+                    onClick={() => handleRevoke(cert._id)}
+                    style={{ background: 'rgba(239,68,68,0.12)', color: 'var(--error)', padding: '8px 12px', borderRadius: '10px', fontSize: '0.82rem', fontWeight: '700' }}
+                  >
+                    {isRTL ? 'إلغاء' : 'Revoke'}
+                  </button>
+                )}
+              </div>
             </div>
           ))
         )}

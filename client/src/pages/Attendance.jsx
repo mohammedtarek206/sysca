@@ -78,6 +78,7 @@ const Attendance = () => {
       case 'present': return { icon: <CheckCircle size={16} />, color: 'var(--success)', bg: 'rgba(16, 185, 129, 0.1)', text: t('attendance.status.present') };
       case 'absent': return { icon: <XCircle size={16} />, color: 'var(--error)', bg: 'rgba(239, 68, 68, 0.1)', text: t('attendance.status.absent') };
       case 'late': return { icon: <Clock size={16} />, color: 'var(--warning)', bg: 'rgba(245, 158, 11, 0.1)', text: t('attendance.status.late') };
+      case 'excused': return { icon: <CheckCircle size={16} />, color: 'var(--primary)', bg: 'rgba(0, 245, 212, 0.1)', text: isRTL ? 'غياب بعذر' : 'Excused' };
       default: return { icon: null, color: 'var(--text-muted)', bg: 'transparent', text: status };
     }
   };
@@ -233,6 +234,7 @@ const Attendance = () => {
               <option value="present" style={{ background: 'var(--bg-dark)' }}>{t('attendance.status.present')}</option>
               <option value="absent" style={{ background: 'var(--bg-dark)' }}>{t('attendance.status.absent')}</option>
               <option value="late" style={{ background: 'var(--bg-dark)' }}>{t('attendance.status.late')}</option>
+              <option value="excused" style={{ background: 'var(--bg-dark)' }}>{isRTL ? 'غياب بعذر' : 'Excused'}</option>
             </select>
           </div>
           <button type="submit" className="primary-btn" style={{ height: '52px', marginTop: '12px' }}>

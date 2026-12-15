@@ -20,7 +20,12 @@ import {
   Library,
   Award,
   Calendar,
-  Bell
+  Bell,
+  Layers,
+  FileText,
+  Trophy,
+  Shield,
+  Activity
 } from 'lucide-react';
 import NotificationPanel from './NotificationPanel';
 import { AuthContext } from '../context/AuthContext';
@@ -60,6 +65,8 @@ const Sidebar = () => {
     { name: t('nav.students'), icon: <Users size={20} />, path: '/students', role: ['admin'] },
     { name: t('nav.teachers'), icon: <GraduationCap size={20} />, path: '/teachers', role: ['admin'] },
     { name: t('nav.courses'), icon: <BookOpen size={20} />, path: '/courses', role: ['admin', 'instructor'] },
+    { name: isRTL ? 'الدفعات والجلسات' : 'Batches & Sessions', icon: <Layers size={20} />, path: '/batches', role: ['admin', 'instructor', 'student'] },
+    { name: isRTL ? 'رحلتي الأكاديمية' : 'Academy Journey', icon: <Activity size={20} />, path: '/my-journey', role: ['student'] },
     { name: t('nav.halls'), icon: <Home size={20} />, path: '/halls', role: ['admin'] },
     { name: t('nav.payments'), icon: <CreditCard size={20} />, path: '/payments', role: ['admin', 'student'] },
     { name: t('nav.reports'), icon: <PieChart size={20} />, path: '/reports', role: ['admin'] },
@@ -68,10 +75,13 @@ const Sidebar = () => {
     { name: t('nav.profile'), icon: <UserCircle size={20} />, path: '/profile', role: ['admin', 'instructor', 'student'] },
     { name: t('nav.messages'), icon: <MessageSquare size={20} />, path: '/messages', role: ['admin', 'instructor', 'student'] },
     { name: t('nav.exams'), icon: <GraduationCap size={20} />, path: '/exams', role: ['admin', 'instructor', 'student'] },
+    { name: isRTL ? 'الواجبات' : 'Assignments', icon: <FileText size={20} />, path: '/assignments', role: ['admin', 'instructor', 'student'] },
     { name: t('nav.expenses'), icon: <Wallet size={20} />, path: '/expenses', role: ['admin'] },
     { name: t('nav.library'), icon: <Library size={20} />, path: '/library', role: ['admin', 'instructor', 'student'] },
     { name: t('nav.certificates'), icon: <Award size={20} />, path: '/certificates', role: ['admin', 'instructor', 'student'] },
     { name: t('nav.schedule'), icon: <Calendar size={20} />, path: '/schedule', role: ['admin', 'instructor', 'student'] },
+    { name: isRTL ? 'لوحة الشرف' : 'Leaderboard', icon: <Trophy size={20} />, path: '/gamification', role: ['admin', 'instructor', 'student'] },
+    { name: isRTL ? 'سجل التدقيق' : 'Audit Logs', icon: <Shield size={20} />, path: '/audit-logs', role: ['admin'] },
   ];
 
   const filteredItems = menuItems.filter(item => item.role.includes(user?.role));

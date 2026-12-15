@@ -48,6 +48,9 @@ app.use(connectDB);
 const authRouter = require('../server/routes/auth');
 const usersRouter = require('../server/routes/users');
 const coursesRouter = require('../server/routes/courses');
+const batchesRouter = require('../server/routes/batches');
+const sessionsRouter = require('../server/routes/sessions');
+const portalRouter = require('../server/routes/portal');
 const paymentsRouter = require('../server/routes/payments');
 const attendanceRouter = require('../server/routes/attendance');
 const statsRouter = require('../server/routes/stats');
@@ -55,14 +58,20 @@ const hallsRouter = require('../server/routes/halls');
 const reportsRouter = require('../server/routes/reports');
 const messagesRouter = require('../server/routes/messages');
 const examsRouter = require('../server/routes/exams');
+const assignmentsRouter = require('../server/routes/assignments');
 const expensesRouter = require('../server/routes/expenses');
 const materialsRouter = require('../server/routes/materials');
 const certificatesRouter = require('../server/routes/certificates');
 const notificationsRouter = require('../server/routes/notifications');
+const gamificationRouter = require('../server/routes/gamification');
+const securityRouter = require('../server/routes/security');
 
 app.use(['/api/auth', '/auth'], authRouter);
 app.use(['/api/users', '/users'], usersRouter);
 app.use(['/api/courses', '/courses'], coursesRouter);
+app.use(['/api/batches', '/batches'], batchesRouter);
+app.use(['/api/sessions', '/sessions'], sessionsRouter);
+app.use(['/api/portal', '/portal'], portalRouter);
 app.use(['/api/payments', '/payments'], paymentsRouter);
 app.use(['/api/attendance', '/attendance'], attendanceRouter);
 app.use(['/api/stats', '/stats'], statsRouter);
@@ -70,10 +79,13 @@ app.use(['/api/halls', '/halls'], hallsRouter);
 app.use(['/api/reports', '/reports'], reportsRouter);
 app.use(['/api/messages', '/messages'], messagesRouter);
 app.use(['/api/exams', '/exams'], examsRouter);
+app.use(['/api/assignments', '/assignments'], assignmentsRouter);
 app.use(['/api/expenses', '/expenses'], expensesRouter);
 app.use(['/api/materials', '/materials'], materialsRouter);
 app.use(['/api/certificates', '/certificates'], certificatesRouter);
 app.use(['/api/notifications', '/notifications'], notificationsRouter);
+app.use(['/api/gamification', '/gamification'], gamificationRouter);
+app.use(['/api/security', '/security'], securityRouter);
 
 // Root route for health check
 app.get(['/api/health', '/health'], (req, res) => {
@@ -112,40 +124,6 @@ app.get(['/api/init-db', '/init-db'], async (req, res) => {
     res.json({ message: 'Admin user created successfully!', email: admin.email });
   } catch (err) {
     res.status(500).json({ error: err.message });
-  }
-});
-
-// Isolated Login Route for Debugging
-app.post(['/api/auth/login', '/auth/login'], async (req, res) => {
-  const bcrypt = require('bcryptjs');
-  const jwt = require('jsonwebtoken');
-  const User = require('../server/models/User');
-
-  try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ message: 'البريد وكلمة المرور مطلوبان' });
-    }
-
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(400).json({ message: 'بيانات الدخول غير صحيحة (U)' });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(400).json({ message: 'بيانات الدخول غير صحيحة (P)' });
-    }
-
-    const token = jwt.sign(
-      { id: user._id, role: user.role },
-      process.env.JWT_SECRET || 'secret',
-      { expiresIn: '1d' }
-    );
-
-    res.json({ token, user: { id: user._id, name: user.name, role: user.role } });
-  } catch (err) {
-    res.status(500).send(`CRITICAL_LOGIN_ERROR: ${err.message}`);
   }
 });
 
