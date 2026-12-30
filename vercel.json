@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "framework": "vite",
   "installCommand": "npm install",
   "buildCommand": "ROOT=$([ -d client ] && echo . || echo ..) && cd $ROOT/client && NODE_ENV=development npm install --workspaces=false && npm run build && cd - && rm -rf dist && cp -r $ROOT/client/dist dist",
   "outputDirectory": "dist",
