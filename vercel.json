@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "installCommand": "npm install --include=dev",
+  "installCommand": "NODE_ENV=development npm install",
   "buildCommand": "npm run build --workspace=client && rm -rf dist && cp -r client/dist dist",
   "outputDirectory": "dist",
   "rewrites": [
